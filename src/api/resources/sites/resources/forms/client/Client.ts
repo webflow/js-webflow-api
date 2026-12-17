@@ -32,6 +32,10 @@ export class FormsClient {
      * When a form is used in a Webflow component definition, each instance of the component will yield a unique form. Adding the `elementId` in this request ensures this API response includes all submissions from that core form, wherever that form is used in instantiated components.
      * </Note>
      *
+     * Without `elementId`, the response also includes submissions that have no form or whose form was deleted. These submissions don't include the `schema`, `formElementId`, or `componentElementId` fields. Requests that use `elementId` don't return them.
+     *
+     * `pagination.total` includes these submissions. Webflow caches the total for up to 24 hours.
+     *
      * Use the [List Form Submissions endpoint](/data/reference/forms/form-submissions/list-submissions) to list form submissions for a given form ID.
      *
      * Required scope | `forms:read`
@@ -324,6 +328,8 @@ export class FormsClient {
 
     /**
      * Get information about a form submission within a specific site.
+     *
+     * If the form was deleted, the endpoint still returns the submission.
      *
      * Required scope | `forms:read`
      *

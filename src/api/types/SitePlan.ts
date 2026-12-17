@@ -4,9 +4,11 @@ import type * as Webflow from "../index";
 
 export interface SitePlan {
     /** ID of the hosting plan. */
-    id?: Webflow.SitePlanId;
+    id?: string;
     /** Name of the hosting plan. */
-    name?: Webflow.SitePlanName;
+    displayName?: string;
     /** URL for more information about Webflow hosting plan pricing. */
-    pricingInfo?: string;
+    pricingReference?: string;
+    /** Add-ons attached to the site. Only returned for sites on an Enterprise plan. */
+    addons?: Webflow.SiteAddon[];
 }

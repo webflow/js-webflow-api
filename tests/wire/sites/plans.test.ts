@@ -14,9 +14,14 @@ describe("PlansClient", () => {
         });
 
         const rawResponseBody = {
-            id: "hosting-business-v4",
-            name: "Business Hosting",
-            pricingInfo: "https://webflow.com/pricing",
+            id: "hosting-enterprise-v2",
+            displayName: "Enterprise Hosting",
+            pricingReference: "https://webflow.com/pricing",
+            addons: [
+                { type: "ANALYZE", quantity: 1 },
+                { type: "LOCALES", quantity: 3 },
+                { type: "AEO_PROMPTS", quantity: 5 },
+            ],
         };
         server
             .mockEndpoint()
@@ -28,9 +33,23 @@ describe("PlansClient", () => {
 
         const response = await client.sites.plans.getSitePlan("580e63e98c9a982ac9b8b741");
         expect(response).toEqual({
-            id: "hosting-business-v4",
-            name: "Business Hosting",
-            pricingInfo: "https://webflow.com/pricing",
+            id: "hosting-enterprise-v2",
+            displayName: "Enterprise Hosting",
+            pricingReference: "https://webflow.com/pricing",
+            addons: [
+                {
+                    type: "ANALYZE",
+                    quantity: 1,
+                },
+                {
+                    type: "LOCALES",
+                    quantity: 3,
+                },
+                {
+                    type: "AEO_PROMPTS",
+                    quantity: 5,
+                },
+            ],
         });
     });
 
@@ -86,6 +105,28 @@ describe("PlansClient", () => {
             environment: { base: server.baseUrl, dataApi: server.baseUrl, contentDeliveryApi: server.baseUrl },
         });
 
+        const rawResponseBody = { key: "value" };
+        server
+            .mockEndpoint()
+            .get("/sites/site_id/plan")
+            .respondWith()
+            .statusCode(403)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.sites.plans.getSitePlan("site_id");
+        }).rejects.toThrow(Webflow.ForbiddenError);
+    });
+
+    test("get-site-plan (5)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new WebflowClient({
+            maxRetries: 0,
+            accessToken: "test",
+            environment: { base: server.baseUrl, dataApi: server.baseUrl, contentDeliveryApi: server.baseUrl },
+        });
+
         const rawResponseBody = {};
         server
             .mockEndpoint()
@@ -100,7 +141,7 @@ describe("PlansClient", () => {
         }).rejects.toThrow(Webflow.NotFoundError);
     });
 
-    test("get-site-plan (5)", async () => {
+    test("get-site-plan (6)", async () => {
         const server = mockServerPool.createServer();
         const client = new WebflowClient({
             maxRetries: 0,
@@ -122,7 +163,7 @@ describe("PlansClient", () => {
         }).rejects.toThrow(Webflow.TooManyRequestsError);
     });
 
-    test("get-site-plan (6)", async () => {
+    test("get-site-plan (7)", async () => {
         const server = mockServerPool.createServer();
         const client = new WebflowClient({
             maxRetries: 0,
@@ -142,5 +183,940 @@ describe("PlansClient", () => {
         await expect(async () => {
             return await client.sites.plans.getSitePlan("site_id");
         }).rejects.toThrow(Webflow.InternalServerError);
+    });
+
+    test("get-site-plan (8)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new WebflowClient({
+            maxRetries: 0,
+            accessToken: "test",
+            environment: { base: server.baseUrl, dataApi: server.baseUrl, contentDeliveryApi: server.baseUrl },
+        });
+
+        const rawResponseBody = {};
+        server
+            .mockEndpoint()
+            .get("/sites/site_id/plan")
+            .respondWith()
+            .statusCode(503)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.sites.plans.getSitePlan("site_id");
+        }).rejects.toThrow(Webflow.ServiceUnavailableError);
+    });
+
+    test("create-site-plan (1)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new WebflowClient({
+            maxRetries: 0,
+            accessToken: "test",
+            environment: { base: server.baseUrl, dataApi: server.baseUrl, contentDeliveryApi: server.baseUrl },
+        });
+        const rawRequestBody = {};
+        const rawResponseBody = {
+            plan: "hosting-enterprise-v2",
+            addons: [
+                { type: "LOCALES", quantity: 3 },
+                { type: "ANALYZE", quantity: 1 },
+            ],
+        };
+        server
+            .mockEndpoint()
+            .post("/sites/580e63e98c9a982ac9b8b741/plan")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.sites.plans.createSitePlan("580e63e98c9a982ac9b8b741");
+        expect(response).toEqual({
+            plan: "hosting-enterprise-v2",
+            addons: [
+                {
+                    type: "LOCALES",
+                    quantity: 3,
+                },
+                {
+                    type: "ANALYZE",
+                    quantity: 1,
+                },
+            ],
+        });
+    });
+
+    test("create-site-plan (2)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new WebflowClient({
+            maxRetries: 0,
+            accessToken: "test",
+            environment: { base: server.baseUrl, dataApi: server.baseUrl, contentDeliveryApi: server.baseUrl },
+        });
+        const rawRequestBody = {
+            addons: [
+                { type: "LOCALES", quantity: 3 },
+                { type: "ANALYZE", quantity: 1 },
+            ],
+        };
+        const rawResponseBody = {
+            plan: "hosting-enterprise-v2",
+            addons: [
+                { type: "LOCALES", quantity: 3 },
+                { type: "ANALYZE", quantity: 1 },
+            ],
+        };
+        server
+            .mockEndpoint()
+            .post("/sites/580e63e98c9a982ac9b8b741/plan")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.sites.plans.createSitePlan("580e63e98c9a982ac9b8b741", {
+            addons: [
+                {
+                    type: "LOCALES",
+                    quantity: 3,
+                },
+                {
+                    type: "ANALYZE",
+                    quantity: 1,
+                },
+            ],
+        });
+        expect(response).toEqual({
+            plan: "hosting-enterprise-v2",
+            addons: [
+                {
+                    type: "LOCALES",
+                    quantity: 3,
+                },
+                {
+                    type: "ANALYZE",
+                    quantity: 1,
+                },
+            ],
+        });
+    });
+
+    test("create-site-plan (3)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new WebflowClient({
+            maxRetries: 0,
+            accessToken: "test",
+            environment: { base: server.baseUrl, dataApi: server.baseUrl, contentDeliveryApi: server.baseUrl },
+        });
+        const rawRequestBody = {};
+        const rawResponseBody = { key: "value" };
+        server
+            .mockEndpoint()
+            .post("/sites/site_id/plan")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(400)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.sites.plans.createSitePlan("site_id");
+        }).rejects.toThrow(Webflow.BadRequestError);
+    });
+
+    test("create-site-plan (4)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new WebflowClient({
+            maxRetries: 0,
+            accessToken: "test",
+            environment: { base: server.baseUrl, dataApi: server.baseUrl, contentDeliveryApi: server.baseUrl },
+        });
+        const rawRequestBody = {};
+        const rawResponseBody = {};
+        server
+            .mockEndpoint()
+            .post("/sites/site_id/plan")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(401)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.sites.plans.createSitePlan("site_id");
+        }).rejects.toThrow(Webflow.UnauthorizedError);
+    });
+
+    test("create-site-plan (5)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new WebflowClient({
+            maxRetries: 0,
+            accessToken: "test",
+            environment: { base: server.baseUrl, dataApi: server.baseUrl, contentDeliveryApi: server.baseUrl },
+        });
+        const rawRequestBody = {};
+        const rawResponseBody = { key: "value" };
+        server
+            .mockEndpoint()
+            .post("/sites/site_id/plan")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(403)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.sites.plans.createSitePlan("site_id");
+        }).rejects.toThrow(Webflow.ForbiddenError);
+    });
+
+    test("create-site-plan (6)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new WebflowClient({
+            maxRetries: 0,
+            accessToken: "test",
+            environment: { base: server.baseUrl, dataApi: server.baseUrl, contentDeliveryApi: server.baseUrl },
+        });
+        const rawRequestBody = {};
+        const rawResponseBody = {};
+        server
+            .mockEndpoint()
+            .post("/sites/site_id/plan")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(404)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.sites.plans.createSitePlan("site_id");
+        }).rejects.toThrow(Webflow.NotFoundError);
+    });
+
+    test("create-site-plan (7)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new WebflowClient({
+            maxRetries: 0,
+            accessToken: "test",
+            environment: { base: server.baseUrl, dataApi: server.baseUrl, contentDeliveryApi: server.baseUrl },
+        });
+        const rawRequestBody = {};
+        const rawResponseBody = { key: "value" };
+        server
+            .mockEndpoint()
+            .post("/sites/site_id/plan")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(409)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.sites.plans.createSitePlan("site_id");
+        }).rejects.toThrow(Webflow.ConflictError);
+    });
+
+    test("create-site-plan (8)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new WebflowClient({
+            maxRetries: 0,
+            accessToken: "test",
+            environment: { base: server.baseUrl, dataApi: server.baseUrl, contentDeliveryApi: server.baseUrl },
+        });
+        const rawRequestBody = {};
+        const rawResponseBody = {};
+        server
+            .mockEndpoint()
+            .post("/sites/site_id/plan")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(429)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.sites.plans.createSitePlan("site_id");
+        }).rejects.toThrow(Webflow.TooManyRequestsError);
+    });
+
+    test("create-site-plan (9)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new WebflowClient({
+            maxRetries: 0,
+            accessToken: "test",
+            environment: { base: server.baseUrl, dataApi: server.baseUrl, contentDeliveryApi: server.baseUrl },
+        });
+        const rawRequestBody = {};
+        const rawResponseBody = {};
+        server
+            .mockEndpoint()
+            .post("/sites/site_id/plan")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(500)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.sites.plans.createSitePlan("site_id");
+        }).rejects.toThrow(Webflow.InternalServerError);
+    });
+
+    test("create-site-plan (10)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new WebflowClient({
+            maxRetries: 0,
+            accessToken: "test",
+            environment: { base: server.baseUrl, dataApi: server.baseUrl, contentDeliveryApi: server.baseUrl },
+        });
+        const rawRequestBody = {};
+        const rawResponseBody = {};
+        server
+            .mockEndpoint()
+            .post("/sites/site_id/plan")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(502)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.sites.plans.createSitePlan("site_id");
+        }).rejects.toThrow(Webflow.BadGatewayError);
+    });
+
+    test("create-site-plan (11)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new WebflowClient({
+            maxRetries: 0,
+            accessToken: "test",
+            environment: { base: server.baseUrl, dataApi: server.baseUrl, contentDeliveryApi: server.baseUrl },
+        });
+        const rawRequestBody = {};
+        const rawResponseBody = {};
+        server
+            .mockEndpoint()
+            .post("/sites/site_id/plan")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(503)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.sites.plans.createSitePlan("site_id");
+        }).rejects.toThrow(Webflow.ServiceUnavailableError);
+    });
+
+    test("cancel-site-plan (1)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new WebflowClient({
+            maxRetries: 0,
+            accessToken: "test",
+            environment: { base: server.baseUrl, dataApi: server.baseUrl, contentDeliveryApi: server.baseUrl },
+        });
+
+        server.mockEndpoint().delete("/sites/580e63e98c9a982ac9b8b741/plan").respondWith().statusCode(200).build();
+
+        const response = await client.sites.plans.cancelSitePlan("580e63e98c9a982ac9b8b741");
+        expect(response).toEqual(undefined);
+    });
+
+    test("cancel-site-plan (2)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new WebflowClient({
+            maxRetries: 0,
+            accessToken: "test",
+            environment: { base: server.baseUrl, dataApi: server.baseUrl, contentDeliveryApi: server.baseUrl },
+        });
+
+        const rawResponseBody = { key: "value" };
+        server
+            .mockEndpoint()
+            .delete("/sites/site_id/plan")
+            .respondWith()
+            .statusCode(400)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.sites.plans.cancelSitePlan("site_id");
+        }).rejects.toThrow(Webflow.BadRequestError);
+    });
+
+    test("cancel-site-plan (3)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new WebflowClient({
+            maxRetries: 0,
+            accessToken: "test",
+            environment: { base: server.baseUrl, dataApi: server.baseUrl, contentDeliveryApi: server.baseUrl },
+        });
+
+        const rawResponseBody = {};
+        server
+            .mockEndpoint()
+            .delete("/sites/site_id/plan")
+            .respondWith()
+            .statusCode(401)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.sites.plans.cancelSitePlan("site_id");
+        }).rejects.toThrow(Webflow.UnauthorizedError);
+    });
+
+    test("cancel-site-plan (4)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new WebflowClient({
+            maxRetries: 0,
+            accessToken: "test",
+            environment: { base: server.baseUrl, dataApi: server.baseUrl, contentDeliveryApi: server.baseUrl },
+        });
+
+        const rawResponseBody = { key: "value" };
+        server
+            .mockEndpoint()
+            .delete("/sites/site_id/plan")
+            .respondWith()
+            .statusCode(403)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.sites.plans.cancelSitePlan("site_id");
+        }).rejects.toThrow(Webflow.ForbiddenError);
+    });
+
+    test("cancel-site-plan (5)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new WebflowClient({
+            maxRetries: 0,
+            accessToken: "test",
+            environment: { base: server.baseUrl, dataApi: server.baseUrl, contentDeliveryApi: server.baseUrl },
+        });
+
+        const rawResponseBody = {};
+        server
+            .mockEndpoint()
+            .delete("/sites/site_id/plan")
+            .respondWith()
+            .statusCode(404)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.sites.plans.cancelSitePlan("site_id");
+        }).rejects.toThrow(Webflow.NotFoundError);
+    });
+
+    test("cancel-site-plan (6)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new WebflowClient({
+            maxRetries: 0,
+            accessToken: "test",
+            environment: { base: server.baseUrl, dataApi: server.baseUrl, contentDeliveryApi: server.baseUrl },
+        });
+
+        const rawResponseBody = { key: "value" };
+        server
+            .mockEndpoint()
+            .delete("/sites/site_id/plan")
+            .respondWith()
+            .statusCode(409)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.sites.plans.cancelSitePlan("site_id");
+        }).rejects.toThrow(Webflow.ConflictError);
+    });
+
+    test("cancel-site-plan (7)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new WebflowClient({
+            maxRetries: 0,
+            accessToken: "test",
+            environment: { base: server.baseUrl, dataApi: server.baseUrl, contentDeliveryApi: server.baseUrl },
+        });
+
+        const rawResponseBody = {};
+        server
+            .mockEndpoint()
+            .delete("/sites/site_id/plan")
+            .respondWith()
+            .statusCode(429)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.sites.plans.cancelSitePlan("site_id");
+        }).rejects.toThrow(Webflow.TooManyRequestsError);
+    });
+
+    test("cancel-site-plan (8)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new WebflowClient({
+            maxRetries: 0,
+            accessToken: "test",
+            environment: { base: server.baseUrl, dataApi: server.baseUrl, contentDeliveryApi: server.baseUrl },
+        });
+
+        const rawResponseBody = {};
+        server
+            .mockEndpoint()
+            .delete("/sites/site_id/plan")
+            .respondWith()
+            .statusCode(500)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.sites.plans.cancelSitePlan("site_id");
+        }).rejects.toThrow(Webflow.InternalServerError);
+    });
+
+    test("cancel-site-plan (9)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new WebflowClient({
+            maxRetries: 0,
+            accessToken: "test",
+            environment: { base: server.baseUrl, dataApi: server.baseUrl, contentDeliveryApi: server.baseUrl },
+        });
+
+        const rawResponseBody = {};
+        server
+            .mockEndpoint()
+            .delete("/sites/site_id/plan")
+            .respondWith()
+            .statusCode(502)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.sites.plans.cancelSitePlan("site_id");
+        }).rejects.toThrow(Webflow.BadGatewayError);
+    });
+
+    test("cancel-site-plan (10)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new WebflowClient({
+            maxRetries: 0,
+            accessToken: "test",
+            environment: { base: server.baseUrl, dataApi: server.baseUrl, contentDeliveryApi: server.baseUrl },
+        });
+
+        const rawResponseBody = {};
+        server
+            .mockEndpoint()
+            .delete("/sites/site_id/plan")
+            .respondWith()
+            .statusCode(503)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.sites.plans.cancelSitePlan("site_id");
+        }).rejects.toThrow(Webflow.ServiceUnavailableError);
+    });
+
+    test("update-site-addons (1)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new WebflowClient({
+            maxRetries: 0,
+            accessToken: "test",
+            environment: { base: server.baseUrl, dataApi: server.baseUrl, contentDeliveryApi: server.baseUrl },
+        });
+        const rawRequestBody = { addons: [{ type: "AEO_PROMPTS", quantity: 100 }] };
+        const rawResponseBody = {
+            plan: "hosting-enterprise-v2",
+            addons: [
+                { type: "LOCALES", quantity: 3 },
+                { type: "ANALYZE", quantity: 1 },
+            ],
+        };
+        server
+            .mockEndpoint()
+            .patch("/sites/580e63e98c9a982ac9b8b741/addons")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.sites.plans.updateSiteAddons("580e63e98c9a982ac9b8b741", {
+            addons: [
+                {
+                    type: "AEO_PROMPTS",
+                    quantity: 100,
+                },
+            ],
+        });
+        expect(response).toEqual({
+            plan: "hosting-enterprise-v2",
+            addons: [
+                {
+                    type: "LOCALES",
+                    quantity: 3,
+                },
+                {
+                    type: "ANALYZE",
+                    quantity: 1,
+                },
+            ],
+        });
+    });
+
+    test("update-site-addons (2)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new WebflowClient({
+            maxRetries: 0,
+            accessToken: "test",
+            environment: { base: server.baseUrl, dataApi: server.baseUrl, contentDeliveryApi: server.baseUrl },
+        });
+        const rawRequestBody = {
+            addons: [
+                { type: "LOCALES", quantity: 1 },
+                { type: "LOCALES", quantity: 1 },
+            ],
+        };
+        const rawResponseBody = { key: "value" };
+        server
+            .mockEndpoint()
+            .patch("/sites/site_id/addons")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(400)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.sites.plans.updateSiteAddons("site_id", {
+                addons: [
+                    {
+                        type: "LOCALES",
+                        quantity: 1,
+                    },
+                    {
+                        type: "LOCALES",
+                        quantity: 1,
+                    },
+                ],
+            });
+        }).rejects.toThrow(Webflow.BadRequestError);
+    });
+
+    test("update-site-addons (3)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new WebflowClient({
+            maxRetries: 0,
+            accessToken: "test",
+            environment: { base: server.baseUrl, dataApi: server.baseUrl, contentDeliveryApi: server.baseUrl },
+        });
+        const rawRequestBody = {
+            addons: [
+                { type: "LOCALES", quantity: 1 },
+                { type: "LOCALES", quantity: 1 },
+            ],
+        };
+        const rawResponseBody = {};
+        server
+            .mockEndpoint()
+            .patch("/sites/site_id/addons")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(401)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.sites.plans.updateSiteAddons("site_id", {
+                addons: [
+                    {
+                        type: "LOCALES",
+                        quantity: 1,
+                    },
+                    {
+                        type: "LOCALES",
+                        quantity: 1,
+                    },
+                ],
+            });
+        }).rejects.toThrow(Webflow.UnauthorizedError);
+    });
+
+    test("update-site-addons (4)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new WebflowClient({
+            maxRetries: 0,
+            accessToken: "test",
+            environment: { base: server.baseUrl, dataApi: server.baseUrl, contentDeliveryApi: server.baseUrl },
+        });
+        const rawRequestBody = {
+            addons: [
+                { type: "LOCALES", quantity: 1 },
+                { type: "LOCALES", quantity: 1 },
+            ],
+        };
+        const rawResponseBody = { key: "value" };
+        server
+            .mockEndpoint()
+            .patch("/sites/site_id/addons")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(403)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.sites.plans.updateSiteAddons("site_id", {
+                addons: [
+                    {
+                        type: "LOCALES",
+                        quantity: 1,
+                    },
+                    {
+                        type: "LOCALES",
+                        quantity: 1,
+                    },
+                ],
+            });
+        }).rejects.toThrow(Webflow.ForbiddenError);
+    });
+
+    test("update-site-addons (5)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new WebflowClient({
+            maxRetries: 0,
+            accessToken: "test",
+            environment: { base: server.baseUrl, dataApi: server.baseUrl, contentDeliveryApi: server.baseUrl },
+        });
+        const rawRequestBody = {
+            addons: [
+                { type: "LOCALES", quantity: 1 },
+                { type: "LOCALES", quantity: 1 },
+            ],
+        };
+        const rawResponseBody = {};
+        server
+            .mockEndpoint()
+            .patch("/sites/site_id/addons")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(404)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.sites.plans.updateSiteAddons("site_id", {
+                addons: [
+                    {
+                        type: "LOCALES",
+                        quantity: 1,
+                    },
+                    {
+                        type: "LOCALES",
+                        quantity: 1,
+                    },
+                ],
+            });
+        }).rejects.toThrow(Webflow.NotFoundError);
+    });
+
+    test("update-site-addons (6)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new WebflowClient({
+            maxRetries: 0,
+            accessToken: "test",
+            environment: { base: server.baseUrl, dataApi: server.baseUrl, contentDeliveryApi: server.baseUrl },
+        });
+        const rawRequestBody = {
+            addons: [
+                { type: "LOCALES", quantity: 1 },
+                { type: "LOCALES", quantity: 1 },
+            ],
+        };
+        const rawResponseBody = { key: "value" };
+        server
+            .mockEndpoint()
+            .patch("/sites/site_id/addons")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(409)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.sites.plans.updateSiteAddons("site_id", {
+                addons: [
+                    {
+                        type: "LOCALES",
+                        quantity: 1,
+                    },
+                    {
+                        type: "LOCALES",
+                        quantity: 1,
+                    },
+                ],
+            });
+        }).rejects.toThrow(Webflow.ConflictError);
+    });
+
+    test("update-site-addons (7)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new WebflowClient({
+            maxRetries: 0,
+            accessToken: "test",
+            environment: { base: server.baseUrl, dataApi: server.baseUrl, contentDeliveryApi: server.baseUrl },
+        });
+        const rawRequestBody = {
+            addons: [
+                { type: "LOCALES", quantity: 1 },
+                { type: "LOCALES", quantity: 1 },
+            ],
+        };
+        const rawResponseBody = {};
+        server
+            .mockEndpoint()
+            .patch("/sites/site_id/addons")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(429)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.sites.plans.updateSiteAddons("site_id", {
+                addons: [
+                    {
+                        type: "LOCALES",
+                        quantity: 1,
+                    },
+                    {
+                        type: "LOCALES",
+                        quantity: 1,
+                    },
+                ],
+            });
+        }).rejects.toThrow(Webflow.TooManyRequestsError);
+    });
+
+    test("update-site-addons (8)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new WebflowClient({
+            maxRetries: 0,
+            accessToken: "test",
+            environment: { base: server.baseUrl, dataApi: server.baseUrl, contentDeliveryApi: server.baseUrl },
+        });
+        const rawRequestBody = {
+            addons: [
+                { type: "LOCALES", quantity: 1 },
+                { type: "LOCALES", quantity: 1 },
+            ],
+        };
+        const rawResponseBody = {};
+        server
+            .mockEndpoint()
+            .patch("/sites/site_id/addons")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(500)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.sites.plans.updateSiteAddons("site_id", {
+                addons: [
+                    {
+                        type: "LOCALES",
+                        quantity: 1,
+                    },
+                    {
+                        type: "LOCALES",
+                        quantity: 1,
+                    },
+                ],
+            });
+        }).rejects.toThrow(Webflow.InternalServerError);
+    });
+
+    test("update-site-addons (9)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new WebflowClient({
+            maxRetries: 0,
+            accessToken: "test",
+            environment: { base: server.baseUrl, dataApi: server.baseUrl, contentDeliveryApi: server.baseUrl },
+        });
+        const rawRequestBody = {
+            addons: [
+                { type: "LOCALES", quantity: 1 },
+                { type: "LOCALES", quantity: 1 },
+            ],
+        };
+        const rawResponseBody = {};
+        server
+            .mockEndpoint()
+            .patch("/sites/site_id/addons")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(502)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.sites.plans.updateSiteAddons("site_id", {
+                addons: [
+                    {
+                        type: "LOCALES",
+                        quantity: 1,
+                    },
+                    {
+                        type: "LOCALES",
+                        quantity: 1,
+                    },
+                ],
+            });
+        }).rejects.toThrow(Webflow.BadGatewayError);
+    });
+
+    test("update-site-addons (10)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new WebflowClient({
+            maxRetries: 0,
+            accessToken: "test",
+            environment: { base: server.baseUrl, dataApi: server.baseUrl, contentDeliveryApi: server.baseUrl },
+        });
+        const rawRequestBody = {
+            addons: [
+                { type: "LOCALES", quantity: 1 },
+                { type: "LOCALES", quantity: 1 },
+            ],
+        };
+        const rawResponseBody = {};
+        server
+            .mockEndpoint()
+            .patch("/sites/site_id/addons")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(503)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.sites.plans.updateSiteAddons("site_id", {
+                addons: [
+                    {
+                        type: "LOCALES",
+                        quantity: 1,
+                    },
+                    {
+                        type: "LOCALES",
+                        quantity: 1,
+                    },
+                ],
+            });
+        }).rejects.toThrow(Webflow.ServiceUnavailableError);
     });
 });
