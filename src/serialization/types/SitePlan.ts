@@ -3,20 +3,21 @@
 import type * as Webflow from "../../api/index";
 import * as core from "../../core";
 import type * as serializers from "../index";
-import { SitePlanId } from "./SitePlanId";
-import { SitePlanName } from "./SitePlanName";
+import { SiteAddon } from "./SiteAddon";
 
 export const SitePlan: core.serialization.ObjectSchema<serializers.SitePlan.Raw, Webflow.SitePlan> =
     core.serialization.object({
-        id: SitePlanId.optional(),
-        name: SitePlanName.optional(),
-        pricingInfo: core.serialization.string().optional(),
+        id: core.serialization.string().optional(),
+        displayName: core.serialization.string().optional(),
+        pricingReference: core.serialization.string().optional(),
+        addons: core.serialization.list(SiteAddon).optional(),
     });
 
 export declare namespace SitePlan {
     export interface Raw {
-        id?: SitePlanId.Raw | null;
-        name?: SitePlanName.Raw | null;
-        pricingInfo?: string | null;
+        id?: string | null;
+        displayName?: string | null;
+        pricingReference?: string | null;
+        addons?: SiteAddon.Raw[] | null;
     }
 }

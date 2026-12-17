@@ -16,5 +16,10 @@ export const TriggerType = {
     CollectionItemPublished: "collection_item_published",
     CollectionItemUnpublished: "collection_item_unpublished",
     CommentCreated: "comment_created",
+    BranchCreated: "branch_created",
+    BranchMerged: "branch_merged",
+    BranchDeleted: "branch_deleted",
+    SiteBackup: "site_backup",
+    SiteRestore: "site_restore",
 } as const;
 export type TriggerType = (typeof TriggerType)[keyof typeof TriggerType];
